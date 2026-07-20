@@ -1,19 +1,20 @@
-const tintColorLight = '#2f95dc';
-const tintColorDark = '#fff';
+import { Brand } from '@/constants/theme';
+
+const tint = Brand.green;
 
 export default {
   light: {
-    text: '#000',
-    background: '#fff',
-    tint: tintColorLight,
-    tabIconDefault: '#ccc',
-    tabIconSelected: tintColorLight,
+    text: Brand.ink,
+    background: Brand.cream,
+    tint,
+    tabIconDefault: '#9AB5A5',
+    tabIconSelected: tint,
   },
   dark: {
-    text: '#fff',
-    background: '#000',
-    tint: tintColorDark,
-    tabIconDefault: '#ccc',
-    tabIconSelected: tintColorDark,
+    text: Brand.white,
+    background: Brand.ink,
+    tint: Brand.greenMuted,
+    tabIconDefault: '#666',
+    tabIconSelected: Brand.greenMuted,
   },
 };
