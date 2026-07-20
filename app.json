@@ -42,7 +42,8 @@
         {
           "photosPermission": "Muslim Clip a besoin d’accéder à tes vidéos pour publier."
         }
-      ]
+      ],
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true

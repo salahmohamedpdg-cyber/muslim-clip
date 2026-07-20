@@ -1,4 +1,4 @@
-import { ResizeMode, Video } from 'expo-av';
+import { useVideoPlayer, VideoView } from 'expo-video';
 import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
@@ -25,37 +25,39 @@ type Props = {
   fullScreen?: boolean;
 };
 
-export function VideoFeed({ videos, fullScreen = true }: Props) {
-  const {
-    profile,
-    toggleLike,
-    toggleSave,
-    addComment,
-    reportVideo,
-    incrementView,
-  } = useApp();
-  const [activeId, setActiveId] = useState(videos[0]?.id);
-  const [commentFor, setCommentFor] = useState<ClipVideo | null>(null);
+function ClipItem({
+  item,
+  active,
+  fullScreen,
+  bottomPad,
+}: {
+  item: ClipVideo;
+  active: boolean;
+  fullScreen: boolean;
+  bottomPad: number;
+}) {
+  const { profile, toggleLike, toggleSave, reportVideo } = useApp();
+  const [commentOpen, setCommentOpen] = useState(false);
   const [commentText, setCommentText] = useState('');
-  const viewed = useRef<Set<string>>(new Set());
-  const insets = useSafeAreaInsets();
+  const { addComment } = useApp();
+
+  const player = useVideoPlayer(item.videoUrl, (p) => {
+    p.loop = true;
+  });
 
   useEffect(() => {
-    if (videos[0] && !activeId) setActiveId(videos[0].id);
-  }, [videos, activeId]);
-
-  const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: { item: ClipVideo }[] }) => {
-    const first = viewableItems[0]?.item;
-    if (first) {
-      setActiveId(first.id);
-      if (!viewed.current.has(first.id)) {
-        viewed.current.add(first.id);
-        incrementView(first.id);
-      }
+    if (active) {
+      player.play();
+    } else {
+      player.pause();
     }
-  }).current;
+  }, [active, player]);
 
-  const openActions = (item: ClipVideo) => {
+  const liked = profile ? item.likes.includes(profile.id) : false;
+  const saved = profile ? item.saves.includes(profile.id) : false;
+  const licence = Licenses.find((l) => l.id === item.licence);
+
+  const openActions = () => {
     Alert.alert(item.title, 'Actions', [
       {
         text: 'Copier le lien',
@@ -71,10 +73,7 @@ export function VideoFeed({ videos, fullScreen = true }: Props) {
       },
       {
         text: 'Licence',
-        onPress: () => {
-          const lic = Licenses.find((l) => l.id === item.licence);
-          Alert.alert(lic?.label ?? 'Licence', lic?.description);
-        },
+        onPress: () => Alert.alert(licence?.label ?? 'Licence', licence?.description),
       },
       {
         text: 'Signaler',
@@ -92,96 +91,60 @@ export function VideoFeed({ videos, fullScreen = true }: Props) {
     ]);
   };
 
-  if (!videos.length) {
-    return (
-      <View style={[styles.empty, fullScreen && { height: SCREEN_H }]}>
-        <Text style={styles.emptyTitle}>Aucune vidéo</Text>
-        <Text style={styles.emptySub}>Publie la première sur Muslim Clip.</Text>
-      </View>
-    );
-  }
-
   return (
-    <>
-      <FlatList
-        data={videos}
-        keyExtractor={(item) => item.id}
-        pagingEnabled={fullScreen}
-        showsVerticalScrollIndicator={false}
-        snapToInterval={fullScreen ? SCREEN_H : undefined}
-        decelerationRate="fast"
-        onViewableItemsChanged={onViewableItemsChanged}
-        viewabilityConfig={{ itemVisiblePercentThreshold: 80 }}
-        renderItem={({ item }) => {
-          const liked = profile ? item.likes.includes(profile.id) : false;
-          const saved = profile ? item.saves.includes(profile.id) : false;
-          const licence = Licenses.find((l) => l.id === item.licence);
-          return (
-            <View style={[styles.page, fullScreen && { height: SCREEN_H }]}>
-              <Video
-                source={{ uri: item.videoUrl }}
-                style={StyleSheet.absoluteFill}
-                resizeMode={ResizeMode.COVER}
-                shouldPlay={activeId === item.id}
-                isLooping
-                isMuted={false}
-              />
-              <View style={[styles.overlay, { paddingBottom: insets.bottom + (fullScreen ? 88 : 24) }]}>
-                <View style={styles.meta}>
-                  <Text style={styles.username}>@{item.username}</Text>
-                  <Text style={styles.title}>{item.title}</Text>
-                  <Text style={styles.desc} numberOfLines={2}>
-                    {item.description}
-                  </Text>
-                  <Text style={styles.tags}>
-                    {item.hashtags.map((h) => `#${h}`).join(' ')}
-                  </Text>
-                  <Text style={styles.licence}>{licence?.label}</Text>
-                </View>
-                <View style={styles.actions}>
-                  <Action
-                    label={String(item.likes.length)}
-                    icon={liked ? '♥' : '♡'}
-                    onPress={() => {
-                      if (!profile) return Alert.alert('Connexion requise');
-                      toggleLike(item.id);
-                    }}
-                  />
-                  <Action
-                    label={String(item.comments.length)}
-                    icon="💬"
-                    onPress={() => setCommentFor(item)}
-                  />
-                  <Action
-                    label={String(item.saves.length)}
-                    icon={saved ? '★' : '☆'}
-                    onPress={() => {
-                      if (!profile) return Alert.alert('Connexion requise');
-                      toggleSave(item.id);
-                    }}
-                  />
-                  <Action label={String(item.views)} icon="▶" onPress={() => {}} />
-                  <Action label="•••" icon="" onPress={() => openActions(item)} />
-                </View>
-              </View>
-            </View>
-          );
-        }}
+    <View style={[styles.page, fullScreen && { height: SCREEN_H }]}>
+      <VideoView
+        style={StyleSheet.absoluteFill}
+        player={player}
+        contentFit="cover"
+        nativeControls={false}
       />
+      <View style={[styles.overlay, { paddingBottom: bottomPad }]}>
+        <View style={styles.meta}>
+          <Text style={styles.username}>@{item.username}</Text>
+          <Text style={styles.title}>{item.title}</Text>
+          <Text style={styles.desc} numberOfLines={2}>
+            {item.description}
+          </Text>
+          <Text style={styles.tags}>{item.hashtags.map((h) => `#${h}`).join(' ')}</Text>
+          <Text style={styles.licence}>{licence?.label}</Text>
+        </View>
+        <View style={styles.actions}>
+          <Action
+            label={String(item.likes.length)}
+            icon={liked ? '♥' : '♡'}
+            onPress={() => {
+              if (!profile) return Alert.alert('Connexion requise');
+              toggleLike(item.id);
+            }}
+          />
+          <Action label={String(item.comments.length)} icon="💬" onPress={() => setCommentOpen(true)} />
+          <Action
+            label={String(item.saves.length)}
+            icon={saved ? '★' : '☆'}
+            onPress={() => {
+              if (!profile) return Alert.alert('Connexion requise');
+              toggleSave(item.id);
+            }}
+          />
+          <Action label={String(item.views)} icon="▶" onPress={() => {}} />
+          <Action label="•••" icon="" onPress={openActions} />
+        </View>
+      </View>
 
-      <Modal visible={!!commentFor} animationType="slide" transparent>
+      <Modal visible={commentOpen} animationType="slide" transparent>
         <View style={styles.modalWrap}>
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>Commentaires</Text>
             <FlatList
-              data={commentFor?.comments ?? []}
+              data={item.comments}
               keyExtractor={(c) => c.id}
               style={{ maxHeight: 260 }}
               ListEmptyComponent={<Text style={styles.emptySub}>Aucun commentaire.</Text>}
-              renderItem={({ item }) => (
+              renderItem={({ item: c }) => (
                 <View style={styles.commentRow}>
-                  <Text style={styles.commentUser}>@{item.username}</Text>
-                  <Text style={styles.commentText}>{item.text}</Text>
+                  <Text style={styles.commentUser}>@{c.username}</Text>
+                  <Text style={styles.commentText}>{c.text}</Text>
                 </View>
               )}
             />
@@ -196,7 +159,7 @@ export function VideoFeed({ videos, fullScreen = true }: Props) {
               <Pressable
                 style={styles.btnGhost}
                 onPress={() => {
-                  setCommentFor(null);
+                  setCommentOpen(false);
                   setCommentText('');
                 }}>
                 <Text style={styles.btnGhostText}>Fermer</Text>
@@ -208,7 +171,7 @@ export function VideoFeed({ videos, fullScreen = true }: Props) {
                     Alert.alert('Connexion requise');
                     return;
                   }
-                  if (commentFor) addComment(commentFor.id, commentText);
+                  addComment(item.id, commentText);
                   setCommentText('');
                 }}>
                 <Text style={styles.btnPrimaryText}>Envoyer</Text>
@@ -217,7 +180,61 @@ export function VideoFeed({ videos, fullScreen = true }: Props) {
           </View>
         </View>
       </Modal>
-    </>
+    </View>
+  );
+}
+
+export function VideoFeed({ videos, fullScreen = true }: Props) {
+  const { incrementView } = useApp();
+  const [activeId, setActiveId] = useState(videos[0]?.id);
+  const viewed = useRef<Set<string>>(new Set());
+  const insets = useSafeAreaInsets();
+
+  useEffect(() => {
+    if (videos[0] && !activeId) setActiveId(videos[0].id);
+  }, [videos, activeId]);
+
+  const onViewableItemsChanged = useRef(
+    ({ viewableItems }: { viewableItems: { item: ClipVideo }[] }) => {
+      const first = viewableItems[0]?.item;
+      if (first) {
+        setActiveId(first.id);
+        if (!viewed.current.has(first.id)) {
+          viewed.current.add(first.id);
+          incrementView(first.id);
+        }
+      }
+    },
+  ).current;
+
+  if (!videos.length) {
+    return (
+      <View style={[styles.empty, fullScreen && { height: SCREEN_H }]}>
+        <Text style={styles.emptyTitle}>Aucune vidéo</Text>
+        <Text style={styles.emptySub}>Publie la première sur Muslim Clip.</Text>
+      </View>
+    );
+  }
+
+  return (
+    <FlatList
+      data={videos}
+      keyExtractor={(item) => item.id}
+      pagingEnabled={fullScreen}
+      showsVerticalScrollIndicator={false}
+      snapToInterval={fullScreen ? SCREEN_H : undefined}
+      decelerationRate="fast"
+      onViewableItemsChanged={onViewableItemsChanged}
+      viewabilityConfig={{ itemVisiblePercentThreshold: 80 }}
+      renderItem={({ item }) => (
+        <ClipItem
+          item={item}
+          active={activeId === item.id}
+          fullScreen={fullScreen}
+          bottomPad={insets.bottom + (fullScreen ? 88 : 24)}
+        />
+      )}
+    />
   );
 }
 
