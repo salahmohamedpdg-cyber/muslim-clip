@@ -1,35 +1,41 @@
 # Muslim Clip
 
-Application mobile (Expo) pour créer, regarder et partager du contenu islamique avec un système de licences.
+Application mobile (Expo) pour créer, regarder et partager du contenu islamique avec licences.
 
-## Étape 1 (MVP)
+## Ce qui est déjà dans l’app (local / démo)
 
-- Feed vertical type Shorts
-- Compte / profil
-- Publication vidéo + licences
-- Like, commentaire, sauvegarde, signalement
-- Explorer (recherche + hashtags)
+- Feed vertical, like, commentaire, sauvegarde, signalement
+- Publication + licences
+- Explorer (recherche / hashtags)
+- Profil
+- Bibliothèque collaborative (ressources + licences)
+- Marketplace (annonces + propositions)
+- Messagerie texte
+- Notifications
+- Tableau revenus (simulation)
+- Publicités + politique + validation admin
+- Studio : écran placeholder (publication simple déjà dispo)
+- Panneau admin (compte username `admin`)
 
-## Lancer en local
+## Lancer
 
 ```bash
 npm install
 npx expo start
 ```
 
-Scanne le QR code avec **Expo Go** (même Wi‑Fi).
+Scanne le QR avec **Expo Go** (même Wi‑Fi).
 
 ## Mode démo
 
-Sans Supabase, les données restent sur l’appareil (AsyncStorage).
+Sans Supabase, tout est stocké sur l’appareil (AsyncStorage).
 
-## Brancher Supabase
+## Brancher le cloud (avec toi)
 
-1. Crée un projet sur https://supabase.com
-2. Exécute `supabase/schema.sql` dans le SQL Editor
-3. Copie `.env.example` → `.env` avec URL + anon key
-4. Relance `npx expo start`
+1. Compte Supabase + exécuter `supabase/schema.sql`
+2. `.env` avec URL + anon key
+3. Paiements réels (Stripe) pour marketplace / pubs / retraits
+4. Comptes Apple / Google pour publier sur les stores
+5. Studio montage avancé (étape dédiée)
 
-## GitHub
-
-Repo: `salahmohamedpdg-cyber/muslim-clip`
+Repo: https://github.com/salahmohamedpdg-cyber/muslim-clip

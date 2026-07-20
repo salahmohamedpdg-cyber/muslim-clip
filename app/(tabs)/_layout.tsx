@@ -48,10 +48,16 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="menu"
+        options={{
+          title: 'Menu',
+          tabBarIcon: ({ focused }) => <TabIcon label="☰" focused={focused} />,
+        }}
+      />
+      <Tabs.Screen
         name="profile"
         options={{
-          title: 'Profil',
-          tabBarIcon: ({ focused }) => <TabIcon label="◎" focused={focused} />,
+          href: null,
         }}
       />
     </Tabs>

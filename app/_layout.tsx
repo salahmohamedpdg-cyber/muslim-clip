@@ -7,6 +7,7 @@ import 'react-native-reanimated';
 
 import { Brand } from '@/constants/theme';
 import { AppProvider, useApp } from '@/context/AppContext';
+import { PlatformProvider } from '@/context/PlatformContext';
 
 export { ErrorBoundary } from 'expo-router';
 
@@ -36,7 +37,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     );
   }
 
-  return <>{children}</>;
+  return <PlatformProvider profile={profile}>{children}</PlatformProvider>;
 }
 
 export default function RootLayout() {
@@ -46,6 +47,15 @@ export default function RootLayout() {
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: Brand.cream } }}>
           <Stack.Screen name="(auth)" />
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="library" options={{ headerShown: true, title: 'Bibliothèque', headerTintColor: Brand.green }} />
+          <Stack.Screen name="messages" options={{ headerShown: true, title: 'Messages', headerTintColor: Brand.green }} />
+          <Stack.Screen name="marketplace" options={{ headerShown: true, title: 'Marketplace', headerTintColor: Brand.green }} />
+          <Stack.Screen name="notifications" options={{ headerShown: true, title: 'Notifications', headerTintColor: Brand.green }} />
+          <Stack.Screen name="earnings" options={{ headerShown: true, title: 'Revenus', headerTintColor: Brand.green }} />
+          <Stack.Screen name="ads" options={{ headerShown: true, title: 'Publicités', headerTintColor: Brand.green }} />
+          <Stack.Screen name="ad-policy" options={{ headerShown: true, title: 'Politique pubs', headerTintColor: Brand.green }} />
+          <Stack.Screen name="admin" options={{ headerShown: true, title: 'Administration', headerTintColor: Brand.green }} />
+          <Stack.Screen name="studio" options={{ headerShown: true, title: 'Studio', headerTintColor: Brand.green }} />
         </Stack>
       </AuthGate>
     </AppProvider>

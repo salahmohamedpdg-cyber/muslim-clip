@@ -98,14 +98,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (password.length < 6) {
         return { ok: false, error: 'Mot de passe trop court (6 min).' };
       }
+      const uname = username.trim().toLowerCase();
       const next: Profile = {
         id: uid('user'),
         email: email.trim().toLowerCase(),
-        username: username.trim().toLowerCase(),
+        username: uname,
         bio: '',
         country: '',
         avatarUrl: null,
         createdAt: new Date().toISOString(),
+        isAdmin: uname === 'admin',
       };
       await saveAll(next, password, videos);
       return { ok: true };

@@ -1,0 +1,43 @@
+import type { LibraryResource } from '@/lib/types';
+
+export const seedResources: LibraryResource[] = [
+  {
+    id: 'res-1',
+    userId: 'seed-creator',
+    username: 'studio_halal',
+    title: 'Fond mosquée doux',
+    description: 'Boucle vidéo pour intros islamiques.',
+    type: 'footage',
+    fileUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+    licence: 'attribution',
+    price: 0,
+    downloads: 42,
+    createdAt: new Date(Date.now() - 86400000).toISOString(),
+  },
+  {
+    id: 'res-2',
+    userId: 'seed-creator-2',
+    username: 'audio_iman',
+    title: 'Nashid soft pad',
+    description: 'Ambiance sonore libre avec attribution.',
+    type: 'nashid',
+    fileUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+    licence: 'free',
+    price: 0,
+    downloads: 118,
+    createdAt: new Date(Date.now() - 172800000).toISOString(),
+  },
+  {
+    id: 'res-3',
+    userId: 'seed-creator',
+    username: 'studio_halal',
+    title: 'Template Shorts vert',
+    description: 'Modèle de titres pour rappels.',
+    type: 'template',
+    fileUrl: 'https://picsum.photos/seed/muslimclip/800/1200',
+    licence: 'paid',
+    price: 9,
+    downloads: 7,
+    createdAt: new Date(Date.now() - 259200000).toISOString(),
+  },
+];
